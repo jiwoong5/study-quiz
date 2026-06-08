@@ -3,63 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GoF 23 디자인 패턴 — 매칭 퀴즈</title>
+  <title>정처기 매칭 퀴즈</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
-      min-height: 100vh;
-    }
+    body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
 
     header {
       text-align: center;
-      padding: 1.5rem 1rem;
+      padding: 1.2rem 1rem;
       background: #1e293b;
       border-bottom: 1px solid #334155;
     }
-    header h1 { font-size: 1.4rem; color: #f8fafc; }
-    header h1 span { color: #60a5fa; }
-    header p { color: #64748b; font-size: 0.82rem; margin-top: 0.3rem; }
+    header h1 { font-size: 1.3rem; color: #f8fafc; }
+    header p { color: #64748b; font-size: 0.8rem; margin-top: 0.25rem; }
 
-    .tabs {
+    /* ── 주제 탭 (대분류) ── */
+    .topic-tabs {
+      display: flex;
+      background: #0f172a;
+      border-bottom: 2px solid #334155;
+    }
+    .topic-tab {
+      flex: 1;
+      padding: 0.75rem 0.5rem;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.88rem;
+      color: #64748b;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.15s;
+    }
+    .topic-tab:hover { color: #94a3b8; background: #1e293b; }
+    .topic-tab.active { color: #60a5fa; border-bottom-color: #3b82f6; background: #1e293b; }
+
+    /* ── 카테고리 탭 (소분류, GoF 전용) ── */
+    .cat-bar {
       display: flex;
       gap: 0.4rem;
       justify-content: center;
       flex-wrap: wrap;
-      padding: 0.75rem 1rem;
+      padding: 0.6rem 1rem;
       background: #1e293b;
       border-bottom: 1px solid #334155;
     }
-    .tab {
-      padding: 0.4rem 1.1rem;
+    .cat-tab {
+      padding: 0.35rem 1rem;
       border-radius: 9999px;
       border: 1px solid #475569;
       background: transparent;
       color: #94a3b8;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       transition: all 0.15s;
     }
-    .tab:hover { background: #2d3f55; color: #e2e8f0; }
-    .tab.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+    .cat-tab:hover { background: #2d3f55; color: #e2e8f0; }
+    .cat-tab.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
 
+    /* ── 툴바 ── */
     .toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0.6rem 1.5rem;
+      padding: 0.55rem 1.5rem;
       background: #1e293b;
       border-bottom: 1px solid #334155;
-      gap: 0.5rem;
       flex-wrap: wrap;
+      gap: 0.4rem;
     }
-    .score { font-size: 0.95rem; font-weight: 600; color: #f8fafc; }
+    .score { font-size: 0.9rem; font-weight: 600; }
     .score .num { color: #22c55e; }
     .btns { display: flex; gap: 0.4rem; }
     .btn {
-      padding: 0.4rem 1rem;
+      padding: 0.35rem 0.9rem;
       border-radius: 0.35rem;
       border: 1px solid #475569;
       background: #334155;
@@ -72,19 +88,34 @@
     .btn.primary { background: #3b82f6; border-color: #3b82f6; }
     .btn.primary:hover { background: #2563eb; }
 
-    .complete-banner {
+    /* ── 완료 배너 ── */
+    .banner {
       display: none;
-      margin: 1rem 1.5rem 0;
-      padding: 1.2rem;
+      margin: 0.75rem 1.5rem 0;
+      padding: 1rem;
       border-radius: 0.6rem;
       background: #052e16;
       border: 1px solid #22c55e50;
       text-align: center;
       color: #86efac;
     }
-    .complete-banner h2 { font-size: 1.2rem; }
-    .complete-banner p { font-size: 0.85rem; color: #4ade80; margin-top: 0.3rem; }
+    .banner h2 { font-size: 1.1rem; }
+    .banner p { font-size: 0.82rem; color: #4ade80; margin-top: 0.2rem; }
 
+    /* ── 랭크 힌트 (결합도/응집도) ── */
+    .rank-hint {
+      display: none;
+      margin: 0.75rem 1.5rem 0;
+      padding: 0.6rem 1rem;
+      border-radius: 0.5rem;
+      background: #1e293b;
+      border: 1px solid #334155;
+      font-size: 0.78rem;
+      color: #64748b;
+      text-align: center;
+    }
+
+    /* ── 퀴즈 영역 ── */
     .quiz-area {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -93,48 +124,31 @@
       max-width: 1100px;
       margin: 0 auto;
     }
-
     .col-label {
       text-align: center;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: #475569;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.4rem;
     }
-
     .items { display: flex; flex-direction: column; gap: 0.4rem; }
 
     .item {
-      padding: 0.65rem 0.9rem;
+      padding: 0.6rem 0.85rem;
       border-radius: 0.45rem;
       border: 1px solid #334155;
       background: #1e293b;
       cursor: pointer;
       font-size: 0.85rem;
-      line-height: 1.4;
-      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      line-height: 1.45;
+      transition: border-color 0.15s, background 0.15s;
       user-select: none;
     }
-    .item:hover:not(.matched):not(.selected) {
-      border-color: #475569;
-      background: #253348;
-    }
-    .item.selected {
-      border-color: #3b82f6;
-      background: #1d3a5f;
-    }
-    .item.matched {
-      border-color: #22c55e;
-      background: #0a2e1a;
-      color: #86efac;
-      cursor: default;
-    }
-    .item.wrong {
-      border-color: #ef4444;
-      background: #3b0a0a;
-      animation: shake 0.35s ease;
-    }
+    .item:hover:not(.matched):not(.selected) { border-color: #475569; background: #253348; }
+    .item.selected { border-color: #3b82f6; background: #1d3a5f; }
+    .item.matched { border-color: #22c55e; background: #0a2e1a; color: #86efac; cursor: default; }
+    .item.wrong { border-color: #ef4444; background: #3b0a0a; animation: shake 0.35s ease; }
     @keyframes shake {
       0%,100% { transform: translateX(0); }
       25% { transform: translateX(-5px); }
@@ -156,45 +170,69 @@
     .tag-structural  { background: #0c4a6e; color: #7dd3fc; }
     .tag-behavioral  { background: #431407; color: #fdba74; }
 
-    .hint { font-size: 0.72rem; color: #475569; margin-top: 0.2rem; }
+    /* 결합도/응집도 순위 뱃지 */
+    .rank-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 9999px;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+      background: #1e3a5f;
+      color: #7dd3fc;
+      border: 1px solid #1e4a7f;
+    }
 
     @media (max-width: 600px) {
       .quiz-area { grid-template-columns: 1fr; }
+      .topic-tab { font-size: 0.78rem; }
     }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>GoF <span>23</span> 디자인 패턴 — 매칭 퀴즈</h1>
-  <p>패턴 이름 선택 → 해당 설명 선택으로 연결</p>
+  <h1>정처기 매칭 퀴즈</h1>
+  <p>이름 선택 → 설명 선택으로 연결 · 오답이면 흔들림</p>
 </header>
 
-<div class="tabs">
-  <button class="tab active" onclick="loadCategory('all', this)">전체 (23)</button>
-  <button class="tab" onclick="loadCategory('creational', this)">생성 패턴 (5)</button>
-  <button class="tab" onclick="loadCategory('structural', this)">구조 패턴 (7)</button>
-  <button class="tab" onclick="loadCategory('behavioral', this)">행위 패턴 (11)</button>
+<!-- 대분류 탭 -->
+<div class="topic-tabs">
+  <div class="topic-tab active" onclick="switchTopic('gof', this)">GoF 디자인 패턴 (23)</div>
+  <div class="topic-tab" onclick="switchTopic('coupling', this)">결합도 (6)</div>
+  <div class="topic-tab" onclick="switchTopic('cohesion', this)">응집도 (7)</div>
 </div>
 
+<!-- GoF 소분류 탭 -->
+<div class="cat-bar" id="catBar">
+  <button class="cat-tab active" onclick="loadGofCat('all', this)">전체 (23)</button>
+  <button class="cat-tab" onclick="loadGofCat('creational', this)">생성 패턴 (5)</button>
+  <button class="cat-tab" onclick="loadGofCat('structural', this)">구조 패턴 (7)</button>
+  <button class="cat-tab" onclick="loadGofCat('behavioral', this)">행위 패턴 (11)</button>
+</div>
+
+<!-- 툴바 -->
 <div class="toolbar">
-  <div class="score">
-    맞은 개수: <span class="num" id="scoreNum">0</span> / <span id="totalNum">23</span>
-  </div>
+  <div class="score">맞은 개수: <span class="num" id="scoreNum">0</span> / <span id="totalNum">23</span></div>
   <div class="btns">
     <button class="btn" onclick="showAnswers()">정답 보기</button>
-    <button class="btn primary" onclick="reset()">다시 시작</button>
+    <button class="btn primary" onclick="resetQuiz()">다시 시작</button>
   </div>
 </div>
 
-<div class="complete-banner" id="banner">
+<!-- 완료 배너 -->
+<div class="banner" id="banner">
   <h2>완료!</h2>
-  <p id="bannerMsg">모든 패턴을 연결했습니다.</p>
+  <p id="bannerMsg">모든 항목을 연결했습니다.</p>
 </div>
 
+<!-- 결합도/응집도 힌트 -->
+<div class="rank-hint" id="rankHint" style="display:none"></div>
+
+<!-- 퀴즈 -->
 <div class="quiz-area">
   <div>
-    <div class="col-label">패턴 이름</div>
+    <div class="col-label">이름</div>
     <div class="items" id="namesList"></div>
   </div>
   <div>
@@ -204,63 +242,64 @@
 </div>
 
 <script>
-const PATTERNS = [
-  { id:'abstract-factory', name:'Abstract Factory', cat:'creational',
-    desc:'관련된 객체들의 집합을 구체 클래스 지정 없이 생성하는 인터페이스 제공' },
-  { id:'builder', name:'Builder', cat:'creational',
-    desc:'복잡한 객체의 생성 과정과 표현 방법을 분리하여 단계별로 구성' },
-  { id:'factory-method', name:'Factory Method', cat:'creational',
-    desc:'객체 생성을 서브클래스에 위임하여 어떤 클래스를 생성할지 서브클래스가 결정' },
-  { id:'prototype', name:'Prototype', cat:'creational',
-    desc:'원본 객체를 복사(clone)하여 새 객체를 생성' },
-  { id:'singleton', name:'Singleton', cat:'creational',
-    desc:'클래스의 인스턴스를 하나만 생성하고 전역 접근점 제공' },
+/* ──────────────────── 데이터 ──────────────────── */
+const GOF = [
+  { id:'abstract-factory', name:'Abstract Factory', cat:'creational', desc:'관련된 객체들의 집합을 구체 클래스 지정 없이 생성하는 인터페이스 제공' },
+  { id:'builder',          name:'Builder',          cat:'creational', desc:'복잡한 객체의 생성 과정과 표현 방법을 분리하여 단계별로 구성' },
+  { id:'factory-method',   name:'Factory Method',   cat:'creational', desc:'객체 생성을 서브클래스에 위임하여 어떤 클래스를 생성할지 서브클래스가 결정' },
+  { id:'prototype',        name:'Prototype',        cat:'creational', desc:'원본 객체를 복사(clone)하여 새 객체를 생성' },
+  { id:'singleton',        name:'Singleton',        cat:'creational', desc:'클래스의 인스턴스를 하나만 생성하고 전역 접근점 제공' },
 
-  { id:'adapter', name:'Adapter', cat:'structural',
-    desc:'호환되지 않는 인터페이스를 가진 클래스들을 함께 사용할 수 있도록 변환' },
-  { id:'bridge', name:'Bridge', cat:'structural',
-    desc:'구현부와 추상부를 분리하여 독립적으로 변형 가능하게 함' },
-  { id:'composite', name:'Composite', cat:'structural',
-    desc:'객체를 트리 구조로 구성하여 개별 객체와 복합 객체를 동일하게 처리' },
-  { id:'decorator', name:'Decorator', cat:'structural',
-    desc:'객체에 동적으로 새로운 책임(기능)을 추가, 서브클래싱의 대안' },
-  { id:'facade', name:'Facade', cat:'structural',
-    desc:'복잡한 서브시스템에 단순화된 하나의 인터페이스 제공' },
-  { id:'flyweight', name:'Flyweight', cat:'structural',
-    desc:'다수의 유사 객체를 공유하여 메모리 사용량 절감' },
-  { id:'proxy', name:'Proxy', cat:'structural',
-    desc:'실제 객체에 대한 대리자(대리인) 역할을 하는 객체 제공' },
+  { id:'adapter',   name:'Adapter',   cat:'structural', desc:'호환되지 않는 인터페이스를 가진 클래스들을 함께 사용할 수 있도록 변환' },
+  { id:'bridge',    name:'Bridge',    cat:'structural', desc:'구현부와 추상부를 분리하여 독립적으로 변형 가능하게 함' },
+  { id:'composite', name:'Composite', cat:'structural', desc:'객체를 트리 구조로 구성하여 개별 객체와 복합 객체를 동일하게 처리' },
+  { id:'decorator', name:'Decorator', cat:'structural', desc:'객체에 동적으로 새로운 책임(기능)을 추가, 서브클래싱의 대안' },
+  { id:'facade',    name:'Facade',    cat:'structural', desc:'복잡한 서브시스템에 단순화된 하나의 인터페이스 제공' },
+  { id:'flyweight', name:'Flyweight', cat:'structural', desc:'다수의 유사 객체를 공유하여 메모리 사용량 절감' },
+  { id:'proxy',     name:'Proxy',     cat:'structural', desc:'실제 객체에 대한 대리자(대리인) 역할을 하는 객체 제공' },
 
-  { id:'chain', name:'Chain of Responsibility', cat:'behavioral',
-    desc:'요청을 처리할 객체를 찾을 때까지 연결된 객체 사슬을 따라 전달' },
-  { id:'command', name:'Command', cat:'behavioral',
-    desc:'요청을 객체로 캡슐화하여 매개변수화, 큐잉, 로깅, 되돌리기 지원' },
-  { id:'interpreter', name:'Interpreter', cat:'behavioral',
-    desc:'언어의 문법을 정의하고 해당 언어로 된 문장을 해석하는 인터프리터 제공' },
-  { id:'iterator', name:'Iterator', cat:'behavioral',
-    desc:'내부 구조를 노출하지 않고 컬렉션 요소를 순차적으로 접근하는 방법 제공' },
-  { id:'mediator', name:'Mediator', cat:'behavioral',
-    desc:'객체들 간의 상호작용을 캡슐화하는 중재자 객체 정의, 결합도 감소' },
-  { id:'memento', name:'Memento', cat:'behavioral',
-    desc:'객체의 상태를 저장하고 이전 상태로 복원(undo)할 수 있게 함' },
-  { id:'observer', name:'Observer', cat:'behavioral',
-    desc:'객체 상태 변화 시 의존 객체들에게 자동 통지 및 갱신 (pub-sub)' },
-  { id:'state', name:'State', cat:'behavioral',
-    desc:'객체의 내부 상태에 따라 행동을 변경, 클래스가 바뀌는 것처럼 보임' },
-  { id:'strategy', name:'Strategy', cat:'behavioral',
-    desc:'알고리즘 군을 정의하고 캡슐화하여 상호 교환 가능하게 함' },
-  { id:'template-method', name:'Template Method', cat:'behavioral',
-    desc:'알고리즘의 뼈대를 정의하고 일부 단계를 서브클래스에서 구현' },
-  { id:'visitor', name:'Visitor', cat:'behavioral',
-    desc:'객체 구조를 변경하지 않고 새로운 연산을 추가할 수 있게 하는 방문자' },
+  { id:'chain',           name:'Chain of Responsibility', cat:'behavioral', desc:'요청을 처리할 객체를 찾을 때까지 연결된 객체 사슬을 따라 전달' },
+  { id:'command',         name:'Command',                 cat:'behavioral', desc:'요청을 객체로 캡슐화하여 매개변수화, 큐잉, 로깅, 되돌리기 지원' },
+  { id:'interpreter',     name:'Interpreter',             cat:'behavioral', desc:'언어의 문법을 정의하고 해당 언어로 된 문장을 해석하는 인터프리터 제공' },
+  { id:'iterator',        name:'Iterator',                cat:'behavioral', desc:'내부 구조를 노출하지 않고 컬렉션 요소를 순차적으로 접근하는 방법 제공' },
+  { id:'mediator',        name:'Mediator',                cat:'behavioral', desc:'객체들 간의 상호작용을 캡슐화하는 중재자 객체 정의, 결합도 감소' },
+  { id:'memento',         name:'Memento',                 cat:'behavioral', desc:'객체의 상태를 저장하고 이전 상태로 복원(undo)할 수 있게 함' },
+  { id:'observer',        name:'Observer',                cat:'behavioral', desc:'객체 상태 변화 시 의존 객체들에게 자동 통지 및 갱신 (pub-sub)' },
+  { id:'state',           name:'State',                   cat:'behavioral', desc:'객체의 내부 상태에 따라 행동을 변경, 클래스가 바뀌는 것처럼 보임' },
+  { id:'strategy',        name:'Strategy',                cat:'behavioral', desc:'알고리즘 군을 정의하고 캡슐화하여 상호 교환 가능하게 함' },
+  { id:'template-method', name:'Template Method',         cat:'behavioral', desc:'알고리즘의 뼈대를 정의하고 일부 단계를 서브클래스에서 구현' },
+  { id:'visitor',         name:'Visitor',                 cat:'behavioral', desc:'객체 구조를 변경하지 않고 새로운 연산을 추가할 수 있게 하는 방문자' },
+];
+
+const COUPLING = [
+  { id:'c-data',     name:'자료 결합도',  rank:'1위 (최우)',  desc:'모듈 간 단순 데이터 값만 파라미터로 전달' },
+  { id:'c-stamp',    name:'스탬프 결합도', rank:'2위',        desc:'배열·레코드 등 자료구조 전체를 파라미터로 전달' },
+  { id:'c-control',  name:'제어 결합도',  rank:'3위',        desc:'다른 모듈의 논리 흐름을 제어하는 제어 플래그를 전달' },
+  { id:'c-external', name:'외부 결합도',  rank:'4위',        desc:'외부에서 선언된 변수를 여러 모듈이 함께 참조' },
+  { id:'c-common',   name:'공통 결합도',  rank:'5위',        desc:'전역 변수를 통해 여러 모듈이 데이터를 공유' },
+  { id:'c-content',  name:'내용 결합도',  rank:'6위 (최악)',  desc:'한 모듈이 다른 모듈의 내부 데이터·로직을 직접 참조·수정' },
+];
+
+const COHESION = [
+  { id:'co-func',   name:'기능적 응집도', rank:'1위 (최우)',  desc:'모듈 내 모든 기능이 단일 목적을 위해 수행' },
+  { id:'co-seq',    name:'순차적 응집도', rank:'2위',        desc:'앞 기능의 출력값이 다음 기능의 입력값으로 사용' },
+  { id:'co-comm',   name:'통신적 응집도', rank:'3위',        desc:'동일한 입출력 데이터를 사용하는 서로 다른 기능들이 묶임' },
+  { id:'co-proc',   name:'절차적 응집도', rank:'4위',        desc:'관련 기능들이 정해진 순서로 수행되어야 해서 묶임' },
+  { id:'co-temp',   name:'시간적 응집도', rank:'5위',        desc:'특정 시점(초기화, 종료 등)에 함께 실행되어야 해서 묶임' },
+  { id:'co-logic',  name:'논리적 응집도', rank:'6위',        desc:'유사한 성격의 기능들을 묶되 외부에서 선택하여 호출' },
+  { id:'co-coin',   name:'우연적 응집도', rank:'7위 (최악)',  desc:'아무 관련 없는 기능들이 우연히 한 모듈에 존재' },
 ];
 
 const CAT_LABEL = { creational:'생성', structural:'구조', behavioral:'행위' };
 
+/* ──────────────────── 상태 ──────────────────── */
+let currentTopic = 'gof';  // 'gof' | 'coupling' | 'cohesion'
+let currentGofCat = 'all';
 let pool = [];
 let selName = null, selDesc = null;
 let matched = new Set();
 
+/* ──────────────────── 유틸 ──────────────────── */
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -270,27 +309,53 @@ function shuffle(arr) {
   return a;
 }
 
-function loadCategory(cat, btn) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+/* ──────────────────── 탭 전환 ──────────────────── */
+function switchTopic(topic, el) {
+  currentTopic = topic;
+  document.querySelectorAll('.topic-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+
+  const catBar = document.getElementById('catBar');
+  const rankHint = document.getElementById('rankHint');
+
+  if (topic === 'gof') {
+    catBar.style.display = 'flex';
+    rankHint.style.display = 'none';
+    pool = currentGofCat === 'all' ? GOF : GOF.filter(p => p.cat === currentGofCat);
+  } else if (topic === 'coupling') {
+    catBar.style.display = 'none';
+    rankHint.style.display = 'block';
+    rankHint.textContent = '낮을수록 좋음 — 자료 < 스탬프 < 제어 < 외부 < 공통 < 내용';
+    pool = COUPLING;
+  } else {
+    catBar.style.display = 'none';
+    rankHint.style.display = 'block';
+    rankHint.textContent = '높을수록 좋음 — 기능적 > 순차적 > 통신적 > 절차적 > 시간적 > 논리적 > 우연적';
+    pool = COHESION;
+  }
+  initState();
+}
+
+function loadGofCat(cat, btn) {
+  currentGofCat = cat;
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
-  pool = cat === 'all' ? PATTERNS : PATTERNS.filter(p => p.cat === cat);
+  pool = cat === 'all' ? GOF : GOF.filter(p => p.cat === cat);
+  initState();
+}
+
+/* ──────────────────── 퀴즈 초기화 ──────────────────── */
+function initState() {
   selName = selDesc = null;
   matched = new Set();
-  document.getElementById('banner').style.display = 'none';
-  document.getElementById('totalNum').textContent = pool.length;
   document.getElementById('scoreNum').textContent = 0;
+  document.getElementById('totalNum').textContent = pool.length;
+  document.getElementById('banner').style.display = 'none';
   renderNames();
   renderDescs();
 }
 
-function reset() {
-  const activeTab = document.querySelector('.tab.active');
-  const cat = activeTab.textContent.includes('생성') ? 'creational'
-            : activeTab.textContent.includes('구조') ? 'structural'
-            : activeTab.textContent.includes('행위') ? 'behavioral'
-            : 'all';
-  loadCategory(cat, activeTab);
-}
+function resetQuiz() { initState(); }
 
 function renderNames() {
   const list = document.getElementById('namesList');
@@ -299,7 +364,15 @@ function renderNames() {
     const el = document.createElement('div');
     el.className = 'item';
     el.dataset.id = p.id;
-    el.innerHTML = `<span class="name-text">${p.name}</span><span class="cat-tag tag-${p.cat}">${CAT_LABEL[p.cat]}</span>`;
+
+    if (p.cat) {
+      // GoF
+      el.innerHTML = `<span class="name-text">${p.name}</span><span class="cat-tag tag-${p.cat}">${CAT_LABEL[p.cat]}</span>`;
+    } else {
+      // 결합도/응집도
+      el.innerHTML = `<span class="name-text">${p.name}</span><span class="rank-badge">${p.rank}</span>`;
+    }
+
     el.onclick = () => pick(el, 'name', p.id);
     list.appendChild(el);
   });
@@ -318,17 +391,13 @@ function renderDescs() {
   });
 }
 
+/* ──────────────────── 매칭 로직 ──────────────────── */
 function pick(el, side, id) {
   if (matched.has(id)) return;
 
-  // Deselect same-side previous
-  const prevId = side === 'name' ? selName : selDesc;
-  if (prevId) {
-    const prev = document.querySelector(`.item[data-id="${prevId}"]`);
-    if (prev && prev.dataset.side === side) prev.classList.remove('selected');
-    document.querySelectorAll(`.items #${side === 'name' ? 'namesList' : 'descsList'} .item.selected`)
-      .forEach(e => e.classList.remove('selected'));
-  }
+  // 같은 쪽 기존 선택 해제
+  const sideList = side === 'name' ? 'namesList' : 'descsList';
+  document.querySelectorAll(`#${sideList} .item.selected`).forEach(e => e.classList.remove('selected'));
 
   el.classList.add('selected');
   if (side === 'name') selName = id;
@@ -336,21 +405,23 @@ function pick(el, side, id) {
 
   if (selName && selDesc) {
     if (selName === selDesc) {
-      // Correct
-      ['namesList','descsList'].forEach(listId => {
+      // 정답
+      ['namesList', 'descsList'].forEach(listId => {
         const found = document.querySelector(`#${listId} .item[data-id="${selName}"]`);
         if (found) { found.classList.remove('selected'); found.classList.add('matched'); }
       });
       matched.add(selName);
       document.getElementById('scoreNum').textContent = matched.size;
       selName = selDesc = null;
+
       if (matched.size === pool.length) {
         const banner = document.getElementById('banner');
+        document.getElementById('bannerMsg').textContent = '모든 항목을 연결했습니다.';
         banner.style.display = 'block';
         banner.scrollIntoView({ behavior: 'smooth' });
       }
     } else {
-      // Wrong — shake both and deselect
+      // 오답
       [
         document.querySelector(`#namesList .item[data-id="${selName}"]`),
         document.querySelector(`#descsList .item[data-id="${selDesc}"]`),
@@ -367,7 +438,7 @@ function pick(el, side, id) {
 function showAnswers() {
   pool.forEach(p => {
     if (matched.has(p.id)) return;
-    ['namesList','descsList'].forEach(listId => {
+    ['namesList', 'descsList'].forEach(listId => {
       const el = document.querySelector(`#${listId} .item[data-id="${p.id}"]`);
       if (el) { el.classList.remove('selected'); el.classList.add('matched'); }
     });
@@ -380,8 +451,9 @@ function showAnswers() {
   banner.style.display = 'block';
 }
 
-// Init
-loadCategory('all', document.querySelector('.tab.active'));
+/* ──────────────────── 초기 로드 ──────────────────── */
+pool = GOF;
+initState();
 </script>
 </body>
 </html>
